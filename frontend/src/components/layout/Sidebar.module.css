@@ -1,0 +1,179 @@
+.sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow-y: auto;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-5) var(--space-4);
+}
+
+.wordmark {
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.wordmark:hover {
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+
+.tag {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+}
+
+.nav {
+  padding: var(--space-2) 0;
+}
+
+.label {
+  margin-bottom: var(--space-2);
+  padding: 0 var(--space-5);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 var(--space-3);
+}
+
+.link {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+}
+
+.link:hover {
+  background: var(--panel-sunk);
+  text-decoration: none;
+}
+
+.active,
+.active:hover {
+  background: var(--accent-soft);
+}
+
+.linkTitle {
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.active .linkTitle {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.linkTask {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+}
+
+.foot {
+  margin-top: auto;
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--line);
+}
+
+.footLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+.footLink:hover {
+  color: var(--accent-ink);
+}
+
+/* Narrow screens: a static header with brand + docs on one row, projects below. */
+@media (max-width: 860px) {
+  .sidebar {
+    position: static;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    height: auto;
+    overflow: visible;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .brand {
+    justify-content: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--gutter);
+  }
+
+  .foot {
+    margin: 0;
+    padding: 0 var(--gutter);
+    border: 0;
+    grid-row: 1;
+    grid-column: 2;
+    align-self: center;
+  }
+
+  .nav {
+    grid-column: 1 / -1;
+    padding: 0 0 var(--space-3);
+  }
+
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-1);
+    padding: 0 calc(var(--gutter) - var(--space-2));
+  }
+
+  .link {
+    height: 100%;
+    padding: var(--space-2);
+  }
+}
+
+@media (max-width: 640px) {
+  .linkTask {
+    display: none;
+  }
+
+  .tag {
+    display: none;
+  }
+}

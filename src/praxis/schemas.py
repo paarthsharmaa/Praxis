@@ -5,13 +5,24 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 ProjectId = Literal["titanic", "iris", "movies"]
-Tab = Literal["overview", "dataset", "methodology"]
+Task = Literal["Classification", "Regression"]
 
 
 class ValueModel(BaseModel):
     """Immutable values shared between training and presentation."""
 
     model_config = ConfigDict(frozen=True)
+
+
+class ProjectSummary(ValueModel):
+    id: ProjectId
+    title: str
+    task: Task
+
+
+class FieldError(ValueModel):
+    field: str
+    message: str
 
 
 class Metric(ValueModel):
@@ -54,7 +65,7 @@ class Project(ValueModel):
     title: str
     subtitle: str
     description: str
-    task: Literal["Classification", "Regression"]
+    task: Task
     algorithm: str
     rows: int
     raw_rows: int

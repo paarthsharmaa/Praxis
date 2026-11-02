@@ -1,0 +1,29 @@
+.wideNarrow,
+.halves {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.wideNarrow {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.halves {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+/* Sized by the content column, not the viewport, so the sidebar is accounted for. */
+@container (max-width: 56rem) {
+  .wideNarrow,
+  .halves {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

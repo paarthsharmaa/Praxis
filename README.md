@@ -6,37 +6,58 @@ Iris classification, and IMDb movie-rating prediction.
 ## Run
 
 ```sh
-devenv shell
 uv run praxis
 ```
 
-Open **http://127.0.0.1:8000**. If uv is already installed, `uv sync --locked`
-followed by `uv run praxis` works without devenv. Dependencies belong to
-`pyproject.toml` and `uv.lock`; `devenv.nix` supplies coding tools only. The project
-was scaffolded with `uv init --app`, and dependencies were added using `uv add`.
-
-For a different port or host:
+Open **http://127.0.0.1:8000**. The first run installs the frontend packages and
+builds the React app (Node.js 22+ and npm are required); later runs rebuild only
+when files in `frontend/` changed. `devenv shell` provides uv and Node.js.
 
 ```sh
-uv run uvicorn praxis.web:app --host 127.0.0.1 --port 8080
+uv run praxis --port 8080          # different port (also --host)
+uv run praxis --dev                # Vite on :5173 with hot reload, API on :8000
 ```
 
 The datasets ship with the app: startup and training do not download anything.
 The first visit to a project trains its models; later visits reuse the in-memory
-run. **Retrain model** discards cached runs and trains the selected project again.
-Restarting the process also discards all trained models. No database, frontend
-build, API key, external font, or JavaScript runtime is needed.
+run. **Retrain** discards cached runs and trains the selected project again.
+Restarting the process also discards all trained models.
+
+## Layout
+
+| Path | Purpose |
+| --- | --- |
+| `src/praxis/web.py` | FastAPI JSON API; also serves the built React app |
+| `src/praxis/training.py`, `datasets.py`, `schemas.py` | Training workflows and typed models |
+| `frontend/` | Vite + React + TypeScript app (React Router, TanStack Query, CSS Modules) |
+| `frontend/src/api/` | Typed API client and query hooks (types mirror `schemas.py`) |
+| `frontend/src/components/` | `layout/` shell, `ui/` primitives, `charts/`, `project/` panels |
+| `frontend/src/pages/` | Project page and its Overview / Dataset / Methodology tabs |
+| `frontend/src/styles/tokens.css` | Design tokens from `DESIGN.md`, light and dark |
+
+The build writes to `src/praxis/static/` (git-ignored), so `uv build` ships the
+app inside the wheel. Build the frontend first (`uv run praxis` or
+`npm run build --prefix frontend`).
+
+### API
+
+| Method | Path | Returns |
+| --- | --- | --- |
+| GET | `/api/projects` | Project list |
+| GET | `/api/projects/{id}` | Full training results (also the "Export JSON" link) |
+| POST | `/api/projects/{id}/train` | Retrains and returns fresh results |
+| POST | `/api/projects/{id}/predict` | Prediction for a JSON object of field values; 422 lists `{field, message}` errors |
+
+FastAPI's interactive API documentation is at `/docs`.
 
 ## Explore
 
-- Switch between projects in the sidebar.
+- Switch between projects in the sidebar (a top bar on phones).
 - **Overview:** held-out metrics, confusion matrices or actual/predicted ratings,
   classification reports, feature importance, and an interactive prediction form.
 - **Dataset:** first ten cleaned rows, raw/usable counts, and split sizes.
 - **Methodology:** preprocessing, model choices, and evaluation limitations.
-- **Export results:** complete machine-readable JSON, also available at
-  `/api/projects/titanic`, `/api/projects/iris`, and `/api/projects/movies`.
-- FastAPI's interactive API documentation is at `/docs`.
+- **Export JSON:** the complete machine-readable results for the project.
 
 ## Models and evaluation
 
@@ -73,10 +94,11 @@ uv run pytest
 uv run ruff check .
 uv run ruff format --check .
 uv run basedpyright
+npm run typecheck --prefix frontend
 uv build
 ```
 
-Tests run real training and HTTP requests, including all projects and tabs,
+Tests run real training and HTTP requests, including all projects,
 unseen categories, invalid and non-finite inputs, prediction forms, export, and
 retraining reproducibility.
 

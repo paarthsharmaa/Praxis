@@ -1,0 +1,30 @@
+.head {
+  padding-top: var(--space-8);
+}
+
+.title {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.subtitle {
+  margin-top: var(--space-1);
+  font-size: var(--text-md);
+  color: var(--ink-2);
+}
+
+.lede {
+  margin-top: var(--space-3);
+  max-width: 68ch;
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+@media (max-width: 640px) {
+  .head {
+    padding-top: var(--space-6);
+  }
+}

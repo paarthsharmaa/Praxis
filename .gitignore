@@ -39,3 +39,7 @@ dist/
 *~
 .DS_Store
 Thumbs.db
+
+# Frontend: dependencies and the build output served by FastAPI
+node_modules/
+src/praxis/static/

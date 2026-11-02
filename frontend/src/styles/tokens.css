@@ -1,0 +1,80 @@
+/* Design tokens — see DESIGN.md. Components reference these, never literal values. */
+
+:root {
+  color-scheme: light dark;
+
+  --canvas: #f6f4ee;
+  --panel: #ffffff;
+  --panel-sunk: #faf8f3;
+  --ink: #2c2a26;
+  --ink-2: #5c594f;
+  --ink-3: #6e6a60;
+  --line: #e5e1d6;
+  --line-strong: #d6d1c2;
+  --accent: #5c6b34;
+  --accent-ink: #46521f;
+  --accent-soft: #eef0e2;
+  --on-accent: #ffffff;
+  --danger: #9e3b2c;
+  --danger-soft: #f8ece8;
+  --focus: #5c6b34;
+
+  --font-sans: "Helvetica Neue", Helvetica, ui-sans-serif, system-ui, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.75rem;
+  --text-xl: 2rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+
+  --sidebar-w: 232px;
+  --content-max: 80rem;
+  --gutter: var(--space-6);
+  --target: 44px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #1b1a17;
+    --panel: #232220;
+    --panel-sunk: #1f1e1b;
+    --ink: #e9e6dd;
+    --ink-2: #b4b0a3;
+    --ink-3: #b0aa9b;
+    --line: #3a3833;
+    --line-strong: #4a4740;
+    --accent: #a7ba74;
+    --accent-ink: #c4d494;
+    --accent-soft: #2d3222;
+    --on-accent: #23261b;
+    --danger: #d08a7b;
+    --danger-soft: #34231f;
+    --focus: #a7ba74;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --text-xs: 0.875rem;
+    --text-sm: 0.9375rem;
+    --text-base: 1.0625rem;
+    --text-lg: 1.5rem;
+    --text-xl: 1.625rem;
+    --gutter: var(--space-4);
+  }
+}

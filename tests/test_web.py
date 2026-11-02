@@ -12,15 +12,22 @@ def client() -> TestClient:
     return TestClient(app)
 
 
-@pytest.mark.parametrize("project_id", ["titanic", "iris", "movies"])
-@pytest.mark.parametrize("tab", ["overview", "dataset", "methodology"])
-def test_project_views_render(client: TestClient, project_id: str, tab: str) -> None:
-    # Given a project and a supported tab.
-    # When its real server-rendered page is requested.
-    response = client.get(f"/projects/{project_id}", params={"tab": tab})
-    # Then the page and stylesheet are served.
+def test_project_list_names_every_project(client: TestClient) -> None:
+    response = client.get("/api/projects")
     assert response.status_code == 200
-    assert response.headers["content-type"].startswith("text/html")
+    assert [p["id"] for p in response.json()] == ["titanic", "iris", "movies"]
+
+
+@pytest.mark.parametrize("project_id", ["titanic", "iris", "movies"])
+def test_project_results_are_served(client: TestClient, project_id: str) -> None:
+    # Given a supported project.
+    # When its training results are requested.
+    response = client.get(f"/api/projects/{project_id}")
+    # Then the full project, including form fields, is returned.
+    assert response.status_code == 200
+    body = response.json()
+    assert body["id"] == project_id
+    assert body["metrics"] and body["fields"]
 
 
 @pytest.mark.parametrize(
@@ -31,28 +38,29 @@ def test_project_views_render(client: TestClient, project_id: str, tab: str) -> 
         ("movies", MovieInput().model_dump()),
     ],
 )
-def test_prediction_forms_accept_valid_input(
+def test_predictions_accept_valid_input(
     client: TestClient,
     project_id: str,
     values: dict[str, str | int | float],
 ) -> None:
-    # Given a valid observation.
-    # When its form is submitted.
-    response = client.post(f"/projects/{project_id}/predict", data=values)
-    # Then a prediction is rendered rather than a validation error.
+    # Given a valid observation, sent as strings the way the form sends it.
+    payload = {key: str(value) for key, value in values.items()}
+    # When it is submitted.
+    response = client.post(f"/api/projects/{project_id}/predict", json=payload)
+    # Then a prediction is returned rather than a validation error.
     assert response.status_code == 200
-    assert 'id="prediction-result"' in response.text
+    assert response.json()["value"]
 
 
 @pytest.mark.parametrize("value", ["-1", "nan", "inf", "not-a-number"])
-def test_invalid_measurements_return_inline_validation(client: TestClient, value: str) -> None:
+def test_invalid_measurements_return_field_errors(client: TestClient, value: str) -> None:
     # Given an invalid flower measurement.
-    values = IrisInput().model_dump()
+    values = {**IrisInput().model_dump(), "sepal_length": value}
     # When that measurement reaches the HTTP boundary.
-    response = client.post("/projects/iris/predict", data={**values, "sepal_length": value})
-    # Then no prediction is produced and an actionable form error is rendered.
+    response = client.post("/api/projects/iris/predict", json=values)
+    # Then no prediction is produced and the error names the field.
     assert response.status_code == 422
-    assert 'role="alert"' in response.text
+    assert [e["field"] for e in response.json()["detail"]] == ["sepal_length"]
 
 
 def test_unknown_project_is_rejected(client: TestClient) -> None:
@@ -61,6 +69,10 @@ def test_unknown_project_is_rejected(client: TestClient) -> None:
     response = client.get("/api/projects/unknown")
     # Then validation rejects it without loading a filename from user input.
     assert response.status_code == 422
+
+
+def test_unknown_api_route_is_not_the_app(client: TestClient) -> None:
+    assert client.get("/api/nothing/here").status_code == 404
 
 
 def test_export_contains_real_training_output(client: TestClient) -> None:
@@ -79,18 +91,20 @@ def test_retrain_runs_the_model_again(client: TestClient) -> None:
     # Given an existing cached run.
     before = client.get("/api/projects/iris").json()
     # When the user requests fresh training.
-    response = client.post("/projects/iris/train")
-    # Then the page succeeds and reproducible metrics are preserved.
+    response = client.post("/api/projects/iris/train")
+    # Then it succeeds and reproducible metrics are preserved.
     assert response.status_code == 200
-    assert client.get("/api/projects/iris").json()["metrics"] == before["metrics"]
+    assert response.json()["metrics"] == before["metrics"]
 
 
-def test_home_and_static_assets_are_available(client: TestClient) -> None:
-    # Given the website entrypoint.
-    # When the home page and its CSS are requested.
-    response = client.get("/")
-    stylesheet = client.get("/static/style.css")
-    # Then the user reaches Titanic with a real stylesheet.
+def test_client_routes_fall_back_to_the_app(client: TestClient) -> None:
+    # Given the built React app (skipped when the frontend has not been built).
+    index = client.get("/")
+    if index.status_code == 503:
+        pytest.skip("frontend not built")
+    # When a client-side route is loaded directly.
+    response = client.get("/projects/movies/dataset")
+    # Then the same single-page app is served for the router to handle.
     assert response.status_code == 200
-    assert response.url.path == "/projects/titanic"
-    assert stylesheet.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    assert response.text == index.text

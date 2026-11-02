@@ -1,0 +1,4 @@
+.wrap {
+  max-width: 36rem;
+  padding: var(--space-8) var(--gutter);
+}
